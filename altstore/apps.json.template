@@ -1,0 +1,31 @@
+{
+  "name": "My App",
+  "identifier": "dabelstech-creator.github.io/myapp-altstore/apps.json",
+  "subtitle": "My Flutter app distributed for AltStore",
+  "description": "AltStore source for My App. Builds are unsigned IPAs that AltStore re-signs with your own Apple ID, so you can install and run the app on your iPhone or iPad without the App Store.",
+  "website": "https://github.com/dabelstech-creator/myapp-altstore",
+  "apps": [
+    {
+      "name": "My App",
+      "bundleIdentifier": "com.dabelstech.myapp",
+      "developerName": "DabelsT",
+      "subtitle": "Flutter demo app",
+      "localizedDescription": "My App packaged for sideloading with AltStore. AltStore signs the app with your Apple ID on installation; free Apple IDs require refreshing the app every 7 days.",
+      "iconURL": "https://dabelstech-creator.github.io/myapp-altstore/icon.png",
+      "tintColor": "7F52FF",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "{{VERSION}}",
+          "buildVersion": "{{BUILD}}",
+          "date": "{{DATE}}",
+          "localizedDescription": "AltStore-compatible unsigned IPA build.",
+          "downloadURL": "https://github.com/dabelstech-creator/myapp-altstore/releases/download/altstore/myapp.ipa",
+          "size": {{SIZE}},
+          "sha256": "{{SHA256}}",
+          "minOSVersion": "12.0"
+        }
+      ]
+    }
+  ]
+}
