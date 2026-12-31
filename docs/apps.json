@@ -10,7 +10,7 @@
       "bundleIdentifier": "com.dabelstech.myapp",
       "developerName": "DabelsT",
       "subtitle": "Flutter demo app",
-      "localizedDescription": "My App packaged for sideloading with AltStore. AltStore signs the app with your Apple ID on installation; free Apple IDs require refreshing the app every 7 days. Run the 'Build AltStore IPA' GitHub Actions workflow on macOS to produce the IPA and update this source automatically.",
+      "localizedDescription": "My App packaged for sideloading with AltStore. AltStore signs the app with your Apple ID on installation; free Apple IDs require refreshing the app every 7 days.",
       "iconURL": "https://dabelstech-creator.github.io/myapp-altstore/icon.png",
       "tintColor": "7F52FF",
       "category": "utilities",
@@ -18,11 +18,12 @@
         {
           "version": "1.0.0",
           "buildVersion": "1",
-          "date": "2026-12-29T21:45:00Z",
-          "localizedDescription": "Initial AltStore source entry. The unsigned IPA is published by the AltStore build workflow (requires a macOS runner). Until that workflow runs, install is unavailable.",
+          "date": "2026-12-31T15:28:10Z",
+          "localizedDescription": "AltStore-compatible unsigned IPA build.",
           "downloadURL": "https://github.com/dabelstech-creator/myapp-altstore/releases/download/altstore/myapp.ipa",
-          "size": 1,
-          "minOSVersion": "12.0"
+          "size": 6159578,
+          "sha256": "158fb406cc131c84ec1bfc29f82c5ef70f8144af46b52fba3ae27a4af2fb6013",
+          "minOSVersion": "15.0"
         }
       ]
     }
