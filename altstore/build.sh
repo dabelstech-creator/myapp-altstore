@@ -11,6 +11,7 @@ OUT="$ROOT/altstore/dist"
 mkdir -p "$OUT"
 cd "$ROOT"
 flutter pub get
+(cd "$ROOT/ios" && pod install)
 flutter build ios --release --no-codesign \
   --build-name "$VERSION" --build-number "$BUILD_NUMBER"
 

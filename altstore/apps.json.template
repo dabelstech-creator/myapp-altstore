@@ -23,7 +23,7 @@
           "downloadURL": "https://github.com/dabelstech-creator/myapp-altstore/releases/download/altstore/myapp.ipa",
           "size": {{SIZE}},
           "sha256": "{{SHA256}}",
-          "minOSVersion": "12.0"
+          "minOSVersion": "15.0"
         }
       ]
     }

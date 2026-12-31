@@ -88,16 +88,17 @@ jobs:
           fi
           gh release upload altstore altstore/dist/myapp.ipa --clobber
 
-      - name: Commit updated source manifest
+      - name: Commit updated source manifest and iOS project migration
         shell: bash
         run: |
-          if git diff --quiet -- docs/apps.json; then
-            echo "docs/apps.json unchanged"
+          git add docs/apps.json ios
+          if [ -f pubspec.lock ]; then git add pubspec.lock; fi
+          if git diff --cached --quiet; then
+            echo "No source or iOS project changes to commit"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/apps.json
           git commit -m "chore(altstore): publish built IPA metadata to apps.json"
           git push
 
