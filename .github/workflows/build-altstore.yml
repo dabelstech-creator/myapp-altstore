@@ -1,0 +1,113 @@
+name: Build AltStore IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'App version (CFBundleShortVersionString). Blank = read pubspec.yaml'
+        required: false
+        default: ''
+      build_number:
+        description: 'Build number (CFBundleVersion). Blank = read pubspec.yaml'
+        required: false
+        default: ''
+  push:
+    branches:
+      - main
+    paths:
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - 'ios/**'
+      - 'altstore/**'
+      - '.github/workflows/build-altstore.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-altstore-ipa
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build unsigned IPA and update AltStore source
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Ensure CocoaPods
+        run: pod --version || brew install cocoapods
+
+      - name: Resolve version and build number
+        id: meta
+        shell: bash
+        run: |
+          PUB_VERSION="$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}' | tr -d '\r')"
+          VERSION="${{ inputs.version }}"
+          BUILD_NUMBER="${{ inputs.build_number }}"
+          if [ -z "$VERSION" ]; then VERSION="${PUB_VERSION%%+*}"; fi
+          if [ -z "$BUILD_NUMBER" ]; then BUILD_NUMBER="${PUB_VERSION##*+}"; fi
+          if [ "$BUILD_NUMBER" = "$PUB_VERSION" ] || [ -z "$BUILD_NUMBER" ]; then BUILD_NUMBER="1"; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Building My App $VERSION ($BUILD_NUMBER)"
+
+      - name: Build unsigned IPA and regenerate apps.json
+        env:
+          CODE_SIGNING_ALLOWED: 'NO'
+          CODE_SIGNING_REQUIRED: 'NO'
+          CODE_SIGN_IDENTITY: ''
+        run: |
+          bash altstore/build.sh "${{ steps.meta.outputs.version }}" "${{ steps.meta.outputs.build_number }}"
+
+      - name: Verify IPA
+        shell: bash
+        run: |
+          IPA="altstore/dist/myapp.ipa"
+          test -s "$IPA"
+          unzip -tq "$IPA"
+          unzip -l "$IPA" | grep -q 'Payload/Runner.app/Info.plist'
+          echo "IPA size: $(wc -c < "$IPA" | tr -d ' ') bytes"
+          echo "IPA SHA-256: $(shasum -a 256 "$IPA" | awk '{print $1}')"
+
+      - name: Publish IPA to the altstore release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view altstore >/dev/null 2>&1; then
+            gh release create altstore \
+              --title "AltStore build" \
+              --notes "Unsigned My App IPA for AltStore. Source: https://dabelstech-creator.github.io/myapp-altstore/apps.json"
+          fi
+          gh release upload altstore altstore/dist/myapp.ipa --clobber
+
+      - name: Commit updated source manifest
+        shell: bash
+        run: |
+          if git diff --quiet -- docs/apps.json; then
+            echo "docs/apps.json unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/apps.json
+          git commit -m "chore(altstore): publish built IPA metadata to apps.json"
+          git push
+
+      - name: Summary
+        shell: bash
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<EOF
+          ## AltStore build complete
+          - Version: ${{ steps.meta.outputs.version }} (${{ steps.meta.outputs.build_number }})
+          - IPA: [myapp.ipa](https://github.com/dabelstech-creator/myapp-altstore/releases/download/altstore/myapp.ipa)
+          - Source: https://dabelstech-creator.github.io/myapp-altstore/apps.json
+          - Add to AltStore: [altstore://source?url=https%3A%2F%2Fdabelstech-creator.github.io%2Fmyapp-altstore%2Fapps.json](altstore://source?url=https%3A%2F%2Fdabelstech-creator.github.io%2Fmyapp-altstore%2Fapps.json)
+          EOF

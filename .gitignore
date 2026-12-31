@@ -20,6 +20,9 @@ ios/Flutter/flutter_assets/
 ios/ServiceDefinitions.json
 ios/Runner/GeneratedPluginRegistrant.*
 
+# AltStore build artifacts
+altstore/dist/
+
 # Misc
 *.iml
 .DS_Store
