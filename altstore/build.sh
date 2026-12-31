@@ -10,6 +10,16 @@ OUT="$ROOT/altstore/dist"
 
 mkdir -p "$OUT"
 cd "$ROOT"
+# CocoaPods/Nanaimo fails on UTF-8 BOMs in pbxproj/plist files.
+python3 - <<'PY'
+from pathlib import Path
+root = Path('.')
+for p in list(root.rglob('*.pbxproj')) + list(root.rglob('*.plist')):
+    b = p.read_bytes()
+    if b.startswith(b'\xef\xbb\xbf'):
+        p.write_bytes(b[3:])
+        print(f'stripped BOM: {p}')
+PY
 flutter pub get
 (cd "$ROOT/ios" && pod install)
 flutter build ios --release --no-codesign \
